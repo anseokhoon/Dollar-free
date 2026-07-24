@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KB 프리미엄 달러평생소득변액연금 시뮬레이터</title>
+    <title>KB 스타달러평생소득변액연금 시뮬레이터</title>
     
     <!-- 폰트 -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -128,7 +128,7 @@
                 <i class="fa-solid fa-dollar-sign"></i> 달러평생소득변액연금(월납)
             </div>
             <h2 class="text-3xl sm:text-4xl font-black mb-4 leading-tight">
-                나만의 <span class="text-kb-yellow border-b-2 border-kb-yellow">달러 자본시스템</span>,<br class="hidden sm:block">
+                나만의 <span class="text-kb-yellow">달러 자본시스템</span>,<br class="hidden sm:block">
                 기간·수익률별로 가늠해보세요
             </h2>
             <p class="text-kb-muted text-sm sm:text-base max-w-2xl">
@@ -224,7 +224,7 @@
         <!-- 결과 타이틀 -->
         <div class="flex flex-col sm:flex-row items-baseline justify-between mb-5 border-b border-kb-border pb-3">
             <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
-                <i class="fa-solid fa-chart-pie text-kb-yellow"></i> 예상 적립금 추이
+                <i class="fa-solid fa-chart-pie text-kb-yellow"></i> 예상 적립금 추이 & 세금 혜택
             </h2>
             <div class="font-mono text-xs text-kb-muted mt-2 sm:mt-0 bg-kb-panel px-3 py-1 rounded-full border border-kb-border" id="assumpLine"></div>
         </div>
@@ -363,6 +363,21 @@
                                 <span class="block text-[9px] text-kb-yellow/60" id="leg-g-krw-${i}">₩0</span>
                             </div>
                         </div>
+                        
+                        <!-- 추가된 해외주식 양도세(22%) 비교 영역 -->
+                        <div class="mt-3 pt-3 border-t border-kb-border/60">
+                            <div class="flex justify-between items-center text-[11px] text-gray-400 font-sans">
+                                <span class="flex items-center gap-1.5">
+                                    <i class="fa-solid fa-scale-unbalanced text-gray-500"></i> 해외주식(22%) 가정 시 세금
+                                </span>
+                                <div class="text-right">
+                                    <span class="text-kb-danger font-bold font-mono" id="tax-usd-${i}">-$0</span>
+                                    <span class="block text-[9px] font-mono text-kb-danger/60" id="tax-krw-${i}">-₩0</span>
+                                </div>
+                            </div>
+                            <div class="text-[9px] text-gray-500 mt-1 text-right font-sans">(연 250만 원 기본공제 적용)</div>
+                        </div>
+
                     </div>
                 </div>
             </div>
@@ -446,11 +461,22 @@
                 const netPrincipal = r.principalTotal - r.feeTotal;
                 document.getElementById('leg-p-'+i).textContent = fmtUsd(netPrincipal);
                 document.getElementById('leg-f-'+i).textContent = fmtUsd(r.feeTotal);
-                document.getElementById('leg-g-'+i).textContent = fmtUsd(Math.max(0, r.growth));
+                
+                const growthVal = Math.max(0, r.growth);
+                document.getElementById('leg-g-'+i).textContent = fmtUsd(growthVal);
 
                 document.getElementById('leg-p-krw-'+i).textContent = fmtKrw(netPrincipal*rate);
                 document.getElementById('leg-f-krw-'+i).textContent = fmtKrw(r.feeTotal*rate);
-                document.getElementById('leg-g-krw-'+i).textContent = fmtKrw(Math.max(0, r.growth)*rate);
+                document.getElementById('leg-g-krw-'+i).textContent = fmtKrw(growthVal*rate);
+                
+                // 해외주식 양도세(22%) 계산 (원화 기준 250만원 공제 후 계산하여 달러로 역산)
+                const profitKrw = growthVal * rate;
+                const taxableProfitKrw = Math.max(0, profitKrw - 2500000); // 250만 원 기본공제
+                const taxKrw = taxableProfitKrw * 0.22;
+                const taxUsd = taxKrw / rate;
+                
+                document.getElementById('tax-usd-'+i).textContent = '-' + fmtUsd(taxUsd);
+                document.getElementById('tax-krw-'+i).textContent = '-' + fmtKrw(taxKrw);
             });
         }
 
@@ -464,7 +490,4 @@
     </script>
 </body>
 </html>
-
-
-
 
